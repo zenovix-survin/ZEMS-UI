@@ -116,7 +116,7 @@ export interface CreateEmployee {
   role?: string
 }
 
-export type LeaveType = 'Casual Leave' | 'Sick Leave' | 'Unpaid Leave'
+export type LeaveType = 'Paid Leave' | 'Sick Leave' | 'Unpaid Leave'
 
 export type LeaveStatus = 'Pending' | 'Approved' | 'Rejected' | 'Cancelled'
 

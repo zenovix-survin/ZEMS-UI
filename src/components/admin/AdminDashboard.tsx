@@ -105,6 +105,15 @@ export function AdminDashboard({ user: _user, onLogout }: AdminDashboardProps) {
     }
   }
 
+
+const [currentTime, setCurrentTime] = useState(new Date())
+useEffect(() => {
+  const timer = window.setInterval(() => {
+    setCurrentTime(new Date())
+  }, 1000)
+  return () => window.clearInterval(timer)
+}, [])
+
   useEffect(() => {
     void loadEmployees()
     void api
@@ -152,7 +161,7 @@ export function AdminDashboard({ user: _user, onLogout }: AdminDashboardProps) {
 </div>
 <br></br>
 <div style={{ textAlign: 'center' }}>
-     <strong>ZEMS</strong>
+     <strong>ZEM</strong>
      <small>Workforce & Attendance</small>
       </div>
       </div>
@@ -244,8 +253,51 @@ export function AdminDashboard({ user: _user, onLogout }: AdminDashboardProps) {
 
       {/* Main Content Area */}
       <main className="main">
-     
-<header className="topbar topbar-with-illustration">
+    
+
+
+<header className="topbar-with-illustration">
+
+  <div className="topbar-heading">
+
+    <div className="zems-hero-breadcrumb">
+      Admin Portal 
+    </div>
+
+    <h1>{page}</h1>
+
+    <p className="zems-hero-description">
+      Welcome back, Administrator! Here's your workforce overview.
+    </p>
+
+  </div>
+
+  <div className="topbar-right">
+
+    <div className="zems-hero-date">
+      {new Date().toLocaleDateString('en-IN', {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'Asia/Kolkata'
+      })}
+    </div>
+
+    <div className="zems-hero-time">
+      {currentTime.toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+        timeZone: 'Asia/Kolkata'
+      })}
+    </div>
+
+  </div>
+
+</header>
+
+{/* <header className="topbar topbar-with-illustration">
   <img
     src="/public/banner.png"
     alt=""
@@ -259,21 +311,13 @@ export function AdminDashboard({ user: _user, onLogout }: AdminDashboardProps) {
   </div>
 
   <div className="topbar-right">
-    {/* <div className="topbar-date">
-      {new Date().toLocaleDateString('en-IN', {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        timeZone: 'Asia/Kolkata',
-      })}
-    </div> */}
+   
 
     <div className="topbar-user-badge">
       <span className="role-chip admin">Admin Portal</span>
     </div>
   </div>
-</header>
+</header> */}
 
 
         <div className="content">

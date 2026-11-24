@@ -4164,7 +4164,7 @@ td strong {
 }
 
 
-.topbar-with-illustration {
+/* .topbar-with-illustration {
   position: relative;
   min-height: 190px;
   overflow: hidden;
@@ -4173,10 +4173,10 @@ td strong {
   border: 1px solid #dce8f8;
   border-radius: 14px;
   padding: 24px 28px;
-}
+} */
 
 /* Make the illustration fill the entire header */
-.topbar-illustration {
+/* .topbar-illustration {
   position: absolute;
   inset: 0;
   width: 1900px;
@@ -4185,20 +4185,20 @@ td strong {
   object-position: center 12%;
   z-index: 0;
   pointer-events: none;
-}
+} */
 
 /* Keep text above the illustration */
-.topbar-heading {
+/* .topbar-heading {
   position: relative;
   z-index: 2;
-}
+} */
 
 .topbar-right {
   position: relative;
-  z-index: 2;
+  z-index: 2; 
 }
 
-@media (max-width: 768px) {
+/* @media (max-width: 768px) {
   .topbar-with-illustration {
     min-height: 155px;
     padding: 18px;
@@ -4207,5 +4207,324 @@ td strong {
   .topbar-illustration {
     opacity: 0.45;
     object-position: 65% top;
+  }
+} */
+
+
+/* Premium Image Header */
+/* .employee-portal .topbar-image-header {
+  width: 100px;
+  height: auto;
+  min-height: 100px;
+  padding: 0;
+  margin: 0 0 20px;
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #eef3ff;
+  box-shadow: 0 5px 20px rgba(55, 65, 180, 0.10);
+} */
+
+/* .employee-portal .topbar-banner-image {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+} */
+
+
+
+
+/* =====================================
+   ZEM PREMIUM HERO HEADER
+===================================== */
+
+.employee-portal .zems-hero-header {
+  position: static !important;
+  width: 100%;
+  height: clamp(130px, 13vw, 190px);
+  min-height: 130px;
+  margin: 0 0 24px;
+  padding: 0;
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(13, 31, 83, 0.18),
+      rgba(22, 56, 130, 0.03)
+    ),
+    url('/public/empbanner.png');
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  box-shadow: 0 8px 28px rgba(45, 70, 150, 0.14);
+}
+
+/* Overlay content */
+
+.employee-portal .zems-hero-overlay {
+  width: 100%;
+  height: 100%;
+  padding: 22px 30px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  position: relative;
+  z-index: 1;
+}
+
+/* Left content */
+
+.employee-portal .zems-hero-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.employee-portal .zems-hero-breadcrumb {
+  font-size: 16px;
+  color:#b45309;
+  font-weight: 500;
+  
+  
+}
+
+.employee-portal .zems-hero-left h1 {
+  font-size: clamp(21px, 2.2vw, 32px);
+  font-weight: 750;
+  color: #ffffff;
+  margin: 0;
+  letter-spacing: -0.7px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.employee-portal .zems-hero-left p {
+  font-size: 13px;
+  color: #e5edff;
+  margin: 0;
+}
+
+/* Right content */
+
+.employee-portal .zems-hero-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+}
+
+.employee-portal .zems-hero-date {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(10px);
+
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+    transform: translateY(-60px);
+  padding: 9px 15px;
+  border-radius: 30px;
+}
+
+.employee-portal .zems-hero-time {
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .employee-portal .zems-hero-header {
+    height: 155px;
+    background-position: 60% center;
+  }
+
+  .employee-portal .zems-hero-overlay {
+    padding: 16px;
+  }
+
+  .employee-portal .zems-hero-left h1 {
+    font-size: 21px;
+  }
+
+  .employee-portal .zems-hero-left p {
+    font-size: 11px;
+  }
+
+  .employee-portal .zems-hero-right {
+    gap: 6px;
+  }
+
+  .employee-portal .zems-hero-time {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .employee-portal .zems-hero-right .role-chip {
+    display: none;
+  }
+
+  .employee-portal .zems-hero-date {
+    font-size: 10px;
+    padding: 7px 9px;
+  }
+}
+
+
+/*  */
+
+/* =====================================
+   ZEM ADMIN PREMIUM HERO HEADER
+===================================== */
+
+.topbar-with-illustration {
+  position: static !important;
+  width: 100%;
+  height: clamp(130px, 13vw, 190px);
+  min-height: 130px;
+  padding: 0;
+  margin: 0 0 24px;
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+  isolation: isolate;
+
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(13, 31, 83, 0.18),
+      rgba(22, 56, 130, 0.03)
+    ),
+    url('/banner.png');
+
+  background-size: 100%  ;
+  background-position: center 30%;
+  background-repeat: no-repeat;
+
+  box-shadow: 0 8px 28px rgba(45, 70, 150, 0.14);
+}
+
+/* Header content overlay */
+
+.topbar-with-illustration .topbar-heading {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 22px 30px;
+  height: 100%;
+}
+
+/* Admin heading */
+
+.topbar-with-illustration .topbar-heading h1 {
+  color: #ffffff;
+  font-size: clamp(21px, 2.2vw, 32px);
+  font-weight: 750;
+  margin: 0;
+  letter-spacing: -0.7px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Breadcrumb */
+
+.topbar-with-illustration .zems-hero-breadcrumb {
+  color: #e0eaff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Description */
+
+.topbar-with-illustration .zems-hero-description {
+  color: #e5edff;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Right side date and time */
+
+.topbar-with-illustration .topbar-right {
+  position: absolute;
+  z-index: 3;
+  right: 30px;
+  top: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+/* Date */
+
+.topbar-with-illustration .zems-hero-date {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px 15px;
+  border-radius: 30px;
+  transform: translateY(-5px);
+}
+
+/* Time */
+
+.topbar-with-illustration .zems-hero-time {
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  .topbar-with-illustration {
+    height: 155px;
+    background-position: 60% center;
+  }
+
+  .topbar-with-illustration .topbar-heading {
+    padding: 16px;
+  }
+
+  .topbar-with-illustration .topbar-heading h1 {
+    font-size: 21px;
+  }
+
+  .topbar-with-illustration .topbar-right {
+    right: 12px;
+    top: 15px;
+  }
+
+  .topbar-with-illustration .zems-hero-time {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar-with-illustration .topbar-right {
+    gap: 5px;
+  }
+
+  .topbar-with-illustration .zems-hero-date {
+    font-size: 10px;
+    padding: 7px 9px;
   }
 }

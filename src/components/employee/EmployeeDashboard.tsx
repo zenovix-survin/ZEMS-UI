@@ -40,6 +40,16 @@ export function EmployeeDashboard({ user, onLogout }: EmployeeDashboardProps) {
   const [latestNotification, setLatestNotification] = useState<LeaveResponseDto | null>(null)
   const [dismissedBanner, setDismissedBanner] = useState(false)
 
+
+  const [currentTime, setCurrentTime] = useState(new Date())
+
+useEffect(() => {
+  const timer = window.setInterval(() => {
+    setCurrentTime(new Date())
+  }, 1000)
+
+  return () => window.clearInterval(timer)
+}, [])
   // Check for leaves notified to this employee
   useEffect(() => {
     let isMounted = true
@@ -143,7 +153,7 @@ useEffect(() => {
     }}
   >
     <strong style={{ fontSize: '20px', color: '#ffffff' }}>
-      ZEMS
+      ZEM
     </strong>
     <small style={{ fontSize: '11px', color: '#92a9c5' }}>
       Workforce & Attendance
@@ -200,15 +210,71 @@ useEffect(() => {
 
       {/* Main Content Area */}
       <main className="main">
-        <header className="topbar">
-          <div>
+
+        {/* Premium Responsive Dashboard Header */}
+<header className="topbar zems-hero-header">
+
+  <div className="zems-hero-overlay">
+
+    {/* Left side */}
+    <div className="zems-hero-left">
+      <div className="zems-hero-breadcrumb">
+        Employee Portal
+      </div>
+
+      <h1>
+        {activeSection === 'Employee Dashboard'
+          ? `Good ${new Date().getHours() < 12 ? 'Morning' : new Date().getHours() < 17 ? 'Afternoon' : 'Evening'}, ${profileName}! 👋`
+          : activeSection}
+      </h1>
+
+      <p>
+        Here's what's happening with your work today.
+      </p>
+    </div>
+
+    {/* Right side */}
+    <div className="zems-hero-right">
+
+      <div className="zems-hero-date">
+        {new Date().toLocaleDateString('en-IN', {
+          weekday: 'short',
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          timeZone: 'Asia/Kolkata',
+        })}
+      </div>
+
+      {/* <div className="zems-hero-time">
+        {currentTime.toLocaleTimeString('en-IN', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true,
+          timeZone: 'Asia/Kolkata',
+        })}
+      </div>  */}
+
+      {/* <span className="role-chip employee">Employee Portal</span> */}
+
+    </div>
+
+  </div>
+</header>
+        {/* <header className="topbar">
+            <img
+            src="/public/empbanner.png"
+            alt="ZEMS Employee Portal"
+             className="topbar-banner-image"
+            />
+            <div>
             <div className="breadcrumb">
               Employee Portal / <span className="breadcrumb-current">{activeSection}</span>
             </div>
             <h1>{activeSection}</h1>
-          </div>
+            </div>
 
-          <div className="topbar-right">
+           <div className="topbar-right">
             <div className="topbar-date">
               {new Date().toLocaleDateString('en-IN', {
                 weekday: 'short',
@@ -220,18 +286,10 @@ useEffect(() => {
             </div>
             <div className="topbar-user-badge">
               <span className="role-chip employee">Employee</span>
-              <button
-                type="button"
-                className="secondary logout-top-btn"
-                onClick={onLogout}
-                title="Sign out of your account"
-              >
-                <LogOutIcon size={14} />
-                <span>Logout</span>
-              </button>
+            
             </div>
           </div>
-        </header>
+        </header> */}
 
         <div className="content">
           {/* Employee Recognition & Appreciation Window (Visible across Employee Dashboard) */}

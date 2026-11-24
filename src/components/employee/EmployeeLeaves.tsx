@@ -46,7 +46,7 @@ export function EmployeeLeaves({ user }: EmployeeLeavesProps) {
   const [success, setSuccess] = useState('')
 
   // Form states
-  const [leaveType, setLeaveType] = useState<LeaveType>('Casual Leave')
+  const [leaveType, setLeaveType] = useState<LeaveType>('Paid Leave')
   const [fromDate, setFromDate] = useState(today())
   const [toDate, setToDate] = useState(today())
   const [isHalfDay, setIsHalfDay] = useState(false)
@@ -93,9 +93,9 @@ export function EmployeeLeaves({ user }: EmployeeLeavesProps) {
     void loadLeaveData()
   }, [user.id, selectedLedgerYear])
 
-  // Year-wise Casual & Leave Without Pay (LWP) calculation:
+  // Year-wise Paid Leave & Leave Without Pay (LWP) calculation:
   // Rule: On not coming any day which counts as on-leave, in that month 1 leave is adjusted to
-  // casual days count and remaining leaves are added into Leave Without Pay (LWP) box.
+  // paid leave quota (max 1/mo) and remaining leaves are added into Leave Without Pay (LWP) box.
   const ledgerData = useMemo(() => {
     const yr = selectedLedgerYear
     const monthNames = [
@@ -103,9 +103,9 @@ export function EmployeeLeaves({ user }: EmployeeLeavesProps) {
       'July', 'August', 'September', 'October', 'November', 'December'
     ]
 
-    let runningCl = 0
+    let runningPl = 0
     let totalCredited = 0
-    let totalCasualAdjusted = 0
+    let totalPaidAdjusted = 0
     let totalLwp = 0
 
     const monthlyLogs = monthNames.map((mName, mIdx) => {
@@ -158,24 +158,24 @@ export function EmployeeLeaves({ user }: EmployeeLeavesProps) {
         totalDaysOff += weight
       })
 
-      // In each month, 1 leave is adjusted to casual days count,
+      // In each month, 1 leave is adjusted to Paid Leave count,
       // and remaining leaves are added into Leave Without Pay (LWP) box
-      const credited = 1
-      const debitedCl = Math.min(1, totalDaysOff)
+      const credited = 1.5
+      const debitedPl = Math.min(1, totalDaysOff)
       const debitedLwp = Math.max(0, totalDaysOff - 1)
 
-      runningCl = runningCl + credited - debitedCl
+      runningPl = runningPl + credited - debitedPl
       totalCredited += credited
-      totalCasualAdjusted += debitedCl
+      totalPaidAdjusted += debitedPl
       totalLwp += debitedLwp
 
-      let remarks = '1 CL credited'
+      let remarks = '1.5 PL credited'
       if (totalDaysOff === 0) {
-        remarks = '1 CL credited • No leaves taken'
+        remarks = '1.5 PL credited • No leaves taken'
       } else if (totalDaysOff <= 1) {
-        remarks = `${totalDaysOff} day adjusted to Casual Leave`
+        remarks = `${totalDaysOff} day adjusted to Paid Leave`
       } else {
-        remarks = `1 day adjusted to Casual Leave • ${debitedLwp} day(s) added to LWP`
+        remarks = `1 day adjusted to Paid Leave • ${debitedLwp} day(s) added to LWP`
       }
 
       return {
@@ -184,9 +184,11 @@ export function EmployeeLeaves({ user }: EmployeeLeavesProps) {
         shortName: mName.slice(0, 3),
         credited,
         totalDaysOff,
-        debitedCl,
+        debitedPl,
+        debitedCl: debitedPl,  
         debitedLwp,
-        closingCl: Math.max(0, runningCl),
+        closingPl: Math.max(0, runningPl),
+          closingCl: Math.max(0, runningPl), 
         remarks,
       }
     })
@@ -194,18 +196,20 @@ export function EmployeeLeaves({ user }: EmployeeLeavesProps) {
     return {
       monthlyLogs,
       totalCredited,
-      totalCasualAdjusted,
+      totalPaidAdjusted,
+        totalCasualAdjusted: totalPaidAdjusted,
       totalLwp,
-    availableCl: Math.max(
-  0,
-  Number(
-    balances.find(
-      (b) => String(b.leaveType).toLowerCase() === 'casual leave'
-    )?.available ?? 0
-  )
-),
+      //  availableCl: availableBalance, 
+      availablePl: Math.max(
+        0,
+        Number(
+          balances.find(
+            (b) => String(b.leaveType).toLowerCase() === 'paid leave'
+          )?.available ?? 0
+        )
+      ),
     }
-  }, [selectedLedgerYear, leaves, attendance,balances])
+  }, [selectedLedgerYear, leaves, attendance, balances])
 
   const calculateDays = () => {
     if (isHalfDay) return 0.5
@@ -331,28 +335,28 @@ export function EmployeeLeaves({ user }: EmployeeLeavesProps) {
         </div>
       )}
 
-      {/* Leave Balance Cards (Casual, Sick, and Leave Without Pay LWP) */}
+      {/* Leave Balance Cards (Paid Leave, and Leave Without Pay LWP) */}
       <div className="leave-balances-grid">
-        {/* Casual Leave Card (1 per month quota, remaining to LWP) */}
+        {/* Paid Leave Card (1 per month quota, remaining to LWP) */}
         <div className="leave-balance-card">
           <div className="balance-header">
             <span className="balance-name">Paid Leave</span>
             <span className="balance-ratio">
-              {ledgerData.availableCl} / 12 Left
+              {ledgerData.availablePl} / 12 Left
             </span>
           </div>
-          <div className="balance-number" style={{ color: '#16a34a' }}>{ledgerData.availableCl}</div>
+          <div className="balance-number" style={{ color: '#16a34a' }}>{ledgerData.availablePl}</div>
           <div className="balance-progress-bar">
             <div
               className="progress-fill"
               style={{
-                width: `${Math.min(100, Math.max(0, (ledgerData.availableCl / 12) * 100))}%`,
+                width: `${Math.min(100, Math.max(0, (ledgerData.availablePl / 12) * 100))}%`,
                 background: '#16a34a',
               }}
             />
           </div>
           <div className="balance-footer">
-            <span>{ledgerData.totalCasualAdjusted} days adjusted (1/mo quota)</span>
+            <span>{ledgerData.totalPaidAdjusted} days adjusted (1/mo quota)</span>
             <span>12 total quota</span>
           </div>
         </div>
@@ -551,8 +555,8 @@ export function EmployeeLeaves({ user }: EmployeeLeavesProps) {
               color: '#166534',
             }}
           >
-            <span>Total CL Credited: </span>
-            <strong>+{ledgerData.totalCredited} CL</strong>
+            <span>Total PL Credited: </span>
+            <strong>+{ledgerData.totalCredited} PL</strong>
           </div>
           <div
             style={{
@@ -564,8 +568,8 @@ export function EmployeeLeaves({ user }: EmployeeLeavesProps) {
               color: '#1e40af',
             }}
           >
-            <span>Casual Days Adjusted: </span>
-            <strong>-{ledgerData.totalCasualAdjusted} CL</strong>
+            <span>Paid Days Adjusted: </span>
+            <strong>-{ledgerData.totalCasualAdjusted} PL</strong>
           </div>
           <div
             style={{
@@ -590,8 +594,8 @@ export function EmployeeLeaves({ user }: EmployeeLeavesProps) {
               color: '#86198f',
             }}
           >
-            <span>Available CL Balance: </span>
-            <strong>{ledgerData.availableCl} CL Left</strong>
+            <span>Available PL Balance: </span>
+            <strong>{ledgerData.availablePl} PL Left</strong>
           </div>
         </div>
 
@@ -626,7 +630,7 @@ export function EmployeeLeaves({ user }: EmployeeLeavesProps) {
                           fontWeight: 700,
                         }}
                       >
-                        +{log.credited}.0 CL
+                        +{log.credited} PL
                       </span>
                     </td>
                     <td style={{ padding: '6px 10px' }}>
@@ -973,7 +977,7 @@ export function EmployeeLeaves({ user }: EmployeeLeavesProps) {
                   onChange={(e) => setLeaveType(e.target.value as LeaveType)}
                   required
                 >
-                  <option value="Casual Leave">Paid Leave (PL)</option>
+                  <option value="Paid Leave">Paid Leave (PL)</option>
                   {/* <option value="Sick Leave">Sick Leave (SL)</option> */}
                   {/* <option value="Unpaid Leave">Unpaid Leave / LWP</option> */}
                 </select>

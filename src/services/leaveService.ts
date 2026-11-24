@@ -22,7 +22,7 @@ export function normalizeLeaveResponse(raw: unknown): LeaveResponseDto {
     employeeCode: String(r.employeeCode || r.EmployeeCode || ''),
     employeeName: String(r.employeeName || r.EmployeeName || ''),
     department: (r.department as string) || (r.Department as string) || null,
-    leaveType: String(r.leaveType || r.LeaveType || 'Casual Leave'),
+    leaveType: String(r.leaveType || r.LeaveType || 'Paid Leave'),
     fromDate,
     toDate,
     startDate: fromDate,
@@ -133,10 +133,7 @@ getMyLeave: async (employeeId: number): Promise<LeaveResponseDto[]> => {
     const numEmpId = Number(employeeId)
     const currentYear = year || new Date().getFullYear()
     const endpoints = [
-      `/api/Leave/my/balance?employeeId=${numEmpId}&year=${currentYear}`,
-      `/api/Leave/balances/${numEmpId}?year=${currentYear}`,
-      `/api/Leave/balance/${numEmpId}`,
-      `/api/Leaves/balance?employeeId=${numEmpId}&year=${currentYear}`,
+      `/api/Leave/my/balance?year=${currentYear}`
     ]
 
     for (const ep of endpoints) {
@@ -178,7 +175,7 @@ getMyLeave: async (employeeId: number): Promise<LeaveResponseDto[]> => {
     const usedSL = calcUsed('Sick')
 
     return [
-      { leaveType: 'Casual Leave', totalAllowed: 12, used: usedCL, available: Math.max(0, 12 - usedCL), year: currentYear },
+      { leaveType: 'Paid Leave', totalAllowed: 12, used: usedCL, available: Math.max(0, 12 - usedCL), year: currentYear },
       { leaveType: 'Sick Leave', totalAllowed: 10, used: usedSL, available: Math.max(0, 10 - usedSL), year: currentYear }
     ]
   },

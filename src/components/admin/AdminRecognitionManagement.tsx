@@ -1111,9 +1111,9 @@ export function AdminRecognitionManagement({ employees }: AdminRecognitionManage
               <p style={{ margin: '8px 0 0', fontSize: '14px', fontWeight: 500 }}>
                 No employee birthdays or work anniversaries coming up in the next 7 days.
               </p>
-              <small style={{ color: '#94a3b8' }}>
+              {/* <small style={{ color: '#94a3b8' }}>
                 Click "Run Daily Wishes Check" above to trigger manual evaluation.
-              </small>
+              </small> */} 
             </div>
           ) : (
             <div style={{ padding: '20px' }}>
