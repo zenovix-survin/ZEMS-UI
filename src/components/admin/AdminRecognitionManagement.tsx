@@ -289,7 +289,7 @@ export function AdminRecognitionManagement({ employees }: AdminRecognitionManage
             }}
           >
             <TrophyIcon size={16} />
-            <span>Publish Recognition (Single Window)</span>
+            <span>Publish Recognition </span>
           </button>
 
           <button
@@ -310,7 +310,7 @@ export function AdminRecognitionManagement({ employees }: AdminRecognitionManage
             }}
           >
             <CalendarIcon size={16} />
-            <span>Upcoming Milestones ({notifications.length})</span>
+            <span>Upcoming Events ({notifications.length})</span>
           </button>
 
           <button
