@@ -19,6 +19,7 @@ import { EmployeeLeaves } from './EmployeeLeaves.tsx'
 import { EmployeeProfile } from './EmployeeProfile.tsx'
 import { EmployeeTypingTest } from './EmployeeTypingTest.tsx'
 import { EmployeeAppreciationWindow } from './EmployeeAppreciationWindow.tsx'
+import { EmployeeMonitoringStatus } from './EmployeeMonitoringStatus.tsx'
 
 interface EmployeeDashboardProps {
   user: User
@@ -224,7 +225,7 @@ useEffect(() => {
 
       <h1>
         {activeSection === 'Employee Dashboard'
-          ? `Good ${new Date().getHours() < 12 ? 'Morning' : new Date().getHours() < 17 ? 'Afternoon' : 'Evening'}, ${profileName}! 👋`
+          ? `Good ${new Date().getHours() < 12 ? 'Morning' : new Date().getHours() < 17 ? 'Afternoon' : 'Evening'}, ${profileName}! `
           : activeSection}
       </h1>
 
@@ -254,6 +255,13 @@ useEffect(() => {
           timeZone: 'Asia/Kolkata',
         })}
       </div>  */}
+
+       {currentTime.toLocaleTimeString('en-IN', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true,
+          timeZone: 'Asia/Kolkata',
+        })}
 
       {/* <span className="role-chip employee">Employee Portal</span> */}
 
@@ -292,9 +300,11 @@ useEffect(() => {
         </header> */}
 
         <div className="content">
+            <EmployeeMonitoringStatus/>
           {/* Employee Recognition & Appreciation Window (Visible across Employee Dashboard) */}
            {activeSection === 'Employee Dashboard' && (
     <EmployeeAppreciationWindow />
+  
   )}
 
           {/* Notification Banner for Notified Leaves */}

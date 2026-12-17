@@ -27,6 +27,7 @@ import { AdminDocumentManagement } from './AdminDocumentManagement.tsx'
 import { AdminAttendanceCorrection } from './AdminAttendanceCorrection.tsx'
 import { AdminTypingLogs } from './AdminTypingLogs.tsx'
 import { AdminRecognitionManagement } from './AdminRecognitionManagement.tsx'
+import { LiveMonitoringPage } from '../../Pages/LiveMonitoringPage.tsx'
 
 interface AdminDashboardProps {
   user: User
@@ -44,6 +45,7 @@ export type AdminPage =
   | 'Document Requests'
   | 'Typing Logs'
   | 'Employee Recognition'
+  | 'Live Monitoring'
 
 export function AdminDashboard({ user: _user, onLogout }: AdminDashboardProps) {
   const [page, setPage] = useState<AdminPage>('Dashboard')
@@ -243,6 +245,18 @@ useEffect(() => {
           ))}
         </nav>
 
+        <button
+  type="button"
+  className={
+    page === 'Live Monitoring'
+      ? 'nav-item active'
+      : 'nav-item'
+  }
+  onClick={() => setPage('Live Monitoring')}
+>
+  Live Monitoring
+</button>
+
         <div className="sidebar-footer">
           <button type="button" className="sidebar-logout-btn" onClick={onLogout}>
             <LogOutIcon size={16} />
@@ -297,27 +311,7 @@ useEffect(() => {
 
 </header>
 
-{/* <header className="topbar topbar-with-illustration">
-  <img
-    src="/public/banner.png"
-    alt=""
-    className="topbar-illustration"
-    aria-hidden="true"
-  />
 
-  <div className="topbar-heading">
-    <div className="breadcrumb">Admin Workspace </div>
-    <h1>{page}</h1>
-  </div>
-
-  <div className="topbar-right">
-   
-
-    <div className="topbar-user-badge">
-      <span className="role-chip admin">Admin Portal</span>
-    </div>
-  </div>
-</header> */}
 
 
         <div className="content">
@@ -417,6 +411,10 @@ useEffect(() => {
           {page === 'Employee Recognition' && (
             <AdminRecognitionManagement employees={employees} />
           )}
+
+          {page === 'Live Monitoring' && (
+  <LiveMonitoringPage />
+)}
         </div>
       </main>
     </div>

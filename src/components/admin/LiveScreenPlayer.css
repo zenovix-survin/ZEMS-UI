@@ -1,0 +1,131 @@
+.live-screen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.live-screen-container {
+  width: min(1500px, 96vw);
+  max-height: 94vh;
+  background: #111827;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  color: #f8fafc;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.live-screen-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #334155;
+}
+
+.live-screen-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.live-screen-subtitle {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.live-screen-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.live-screen-header-actions button {
+  background: #1e293b;
+  color: white;
+  border: 1px solid #475569;
+  border-radius: 7px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+
+.live-screen-header-actions button:hover {
+  background: #334155;
+}
+
+.live-screen-header-actions .live-screen-close {
+  background: #b91c1c;
+  border-color: #dc2626;
+}
+
+.live-screen-status {
+  background: #78350f;
+  color: #fde68a;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.live-screen-status.active {
+  background: #14532d;
+  color: #86efac;
+}
+
+.live-screen-video-area {
+  min-height: 0;
+  position: relative;
+  background: #000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.live-screen-video-area video {
+  display: block;
+  width: 100%;
+  max-height: 75vh;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.live-screen-message {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  background: #1e293b;
+  border-radius: 6px;
+  padding: 10px 16px;
+}
+
+.live-screen-footer {
+  display: flex;
+  gap: 20px;
+  padding: 12px 20px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.live-screen-container:fullscreen {
+  width: 100%;
+  max-height: 100%;
+  border-radius: 0;
+}
+
+.live-screen-container:fullscreen
+.live-screen-video-area {
+  flex: 1;
+}
+
+.live-screen-container:fullscreen video {
+  max-height: 100%;
+}
