@@ -36,7 +36,7 @@ export function AdminRecognitionManagement({ employees }: AdminRecognitionManage
   const [feedbacks, setFeedbacks] = useState<EmployeeFeedbackDto[]>([])
   const [loading, setLoading] = useState(false)
   const [publishing, setPublishing] = useState(false)
-  const [triggeringDaily, setTriggeringDaily] = useState(false)
+  // const [triggeringDaily, setTriggeringDaily] = useState(false)
   const [successMsg, setSuccessMsg] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
 
@@ -171,20 +171,20 @@ export function AdminRecognitionManagement({ employees }: AdminRecognitionManage
   }
 
   // Handle Manual Trigger for Daily Wishes
-  const handleTriggerDailyCelebrations = async () => {
-    setTriggeringDaily(true)
-    setErrorMsg('')
-    try {
-      const res = await celebrationService.generateDailyCelebrations()
-      setSuccessMsg(`✓ ${res.message || 'Daily celebration checks completed!'}`)
-      setTimeout(() => setSuccessMsg(''), 5000)
-      void loadData()
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to check celebrations')
-    } finally {
-      setTriggeringDaily(false)
-    }
-  }
+  // const handleTriggerDailyCelebrations = async () => {
+  //   setTriggeringDaily(true)
+  //   setErrorMsg('')
+  //   try {
+  //     const res = await celebrationService.generateDailyCelebrations()
+  //     setSuccessMsg(`✓ ${res.message || 'Daily celebration checks completed!'}`)
+  //     setTimeout(() => setSuccessMsg(''), 5000)
+  //     void loadData()
+  //   } catch (err) {
+  //     setErrorMsg(err instanceof Error ? err.message : 'Failed to check celebrations')
+  //   } finally {
+  //     setTriggeringDaily(false)
+  //   }
+  // }
 
   // Filter active celebrations
   const activeCelebrations = useMemo(() => {
