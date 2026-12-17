@@ -31,7 +31,7 @@ export function EmployeeAppreciationWindow() {
   }
 
   useEffect(() => {
-    let timer: NodeJS.Timeout | null = null
+let timer: ReturnType<typeof setTimeout> | null = null
     void loadCelebrations()
 
     const handleUpdate = () => {

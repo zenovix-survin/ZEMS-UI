@@ -115,7 +115,7 @@ export const leaveService = {
   },
 
 
-getMyLeave: async (employeeId: number): Promise<LeaveResponseDto[]> => {
+getMyLeave: async (_employeeId: number): Promise<LeaveResponseDto[]> => {
   const res = await request<LeaveResponseDto[]>('/api/Leave/my');
 
   if (!Array.isArray(res)) {
