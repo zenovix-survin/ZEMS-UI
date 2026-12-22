@@ -1,224 +1,229 @@
-import { useEffect, useState } from 'react'
-import LiveScreenPlayer from '../components/admin/LiveScreenPlayer.tsx'
-import {
-  createLiveScreenConnection,
-  connectLiveScreen,
-} from '../services/screenStreaming/liveScreenConnection.ts'
+import { useEffect, useRef, useState } from 'react'
+import LiveScreenPlayer from '../components/admin/LiveScreenPlayer'
+import { createLiveScreenConnection, connectLiveScreen } from '../services/screenStreaming/liveScreenConnection'
+import { liveScreenService } from '../services/screenStreaming/liveScreenService'
+import type { LiveScreenEmployee, LiveScreenSession } from '../types/liveScreen'
 
-import type {
-  LiveScreenEmployee
-} from '../types/liveScreen.ts'
-import { liveScreenService } from '../services/screenStreaming/liveScreenService.ts'
+type Access = { sessionId: string; token: string; url: string; expiresAtUtc: string }
+const active = (s: LiveScreenSession) => s.status === 2 || s.status === 'Active'
+
+function getDefaultMonitorIndex(employee: LiveScreenEmployee): number {
+  const monitors = employee.monitors ?? []
+  if (monitors.length === 0) return 0
+  return (monitors.find(m => m.isPrimary) ?? monitors[0]).monitorIndex
+}
 
 export function LiveMonitoringPage() {
-
-  const [employees, setEmployees] =
-    useState<LiveScreenEmployee[]>([])
-
-  const [loading, setLoading] = useState(true)
-
+  const [employees, setEmployees] = useState<LiveScreenEmployee[]>([])
+  const [selectedMonitors, setSelectedMonitors] = useState<Record<number, number>>({})
+  const [session, setSession] = useState<LiveScreenSession | null>(null)
+  const [access, setAccess] = useState<Access | null>(null)
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [showTestPlayer, setShowTestPlayer] = useState(false)
   const [hubStatus, setHubStatus] = useState('Connecting')
+  const current = useRef<LiveScreenSession | null>(null)
+  const alive = useRef(false)
 
-useEffect(() => {
-
-    const controller = new AbortController()
-
+  useEffect(() => {
+    alive.current = true
     const connection = createLiveScreenConnection()
-
+    const controller = new AbortController()
+    let timer: number | undefined
     let disposed = false
-    let loadingEmployees = false
+    connection.onreconnecting(() => { if (!disposed) setHubStatus('Reconnecting') })
+    connection.onreconnected(() => { if (!disposed) setHubStatus('Connected') })
+    connection.onclose(() => { if (!disposed) setHubStatus('Disconnected') })
+    void connectLiveScreen(connection).then(r => {
+      if (!disposed) setHubStatus(r.status)
+    }).catch(() => { if (!disposed) setHubStatus('Disconnected') })
 
-    connection.onreconnecting(() => {
-      if (!disposed) setHubStatus('Reconnecting')
-    })
-
-    connection.onreconnected(() => {
-      if (!disposed) setHubStatus('Connected')
-    })
-
-    connection.onclose(() => {
-      if (!disposed) setHubStatus('Disconnected')
-    })
-
-    async function initializeConnection() {
-
+    const poll = async () => {
       try {
-
-        const response =
-          await connectLiveScreen(connection)
-
-        if (!disposed) {
-          setHubStatus(response.status)
+        const rows = await liveScreenService.getEmployees(controller.signal)
+        if (!disposed) setEmployees(rows)
+        const s = current.current
+        if (s) {
+          const sessions = await liveScreenService.getActiveSessions()
+          if (disposed || current.current?.sessionId !== s.sessionId) return
+          const latest = sessions.find(x => x.sessionId === s.sessionId)
+          if (!latest) {
+            current.current = null
+            setSession(null); setAccess(null)
+          } else {
+            current.current = latest
+            setSession(latest)
+            if (!active(latest)) setAccess(null)
+          }
         }
-
       } catch {
-
         if (!disposed) {
-          setHubStatus('Connection failed')
+          setAccess(null)
+          setError('Unable to verify viewing status. Video has been closed.')
         }
-      }
-    }
-
-    async function loadEmployees() {
-
-      if (loadingEmployees || disposed) return
-
-      loadingEmployees = true
-
-      try {
-
-        const response =
-          await liveScreenService.getEmployees(
-            controller.signal
-          )
-
-        if (!disposed) {
-          setEmployees(response)
-          setError('')
-        }
-
-      } catch (err) {
-
-        if (!disposed) {
-
-          setError(
-            err instanceof Error
-              ? err.message
-              : 'Unable to load employees'
-          )
-        }
-
       } finally {
-
-        loadingEmployees = false
-
-        if (!disposed) setLoading(false)
+        if (!disposed) timer = window.setTimeout(poll, 2000)
       }
     }
-
-    void initializeConnection()
-    void loadEmployees()
-
-    const timer = window.setInterval(
-      loadEmployees,
-      10000
-    )
-
+    void poll()
     return () => {
-
-      disposed = true
-
-      controller.abort()
-
-      window.clearInterval(timer)
-
+      disposed = true; alive.current = false
+      controller.abort(); window.clearTimeout(timer)
+      const s = current.current
+      current.current = null
+      if (s) void liveScreenService.stopSession(s.sessionId).catch(() => {})
       void connection.stop().catch(() => {})
     }
-
   }, [])
 
+  const activeId = session && active(session) ? session.sessionId : null
+  useEffect(() => {
+    if (!activeId) return
+    let cancelled = false
+    void liveScreenService.getViewer(activeId).then(grant => {
+      if (!cancelled && current.current?.sessionId === activeId) setAccess({ ...grant, sessionId: activeId })
+    }).catch(e => {
+      if (!cancelled) setError(e instanceof Error ? e.message : 'Unable to authorize player')
+    })
+    return () => { cancelled = true }
+  }, [activeId])
+
+  const start = async (employee: LiveScreenEmployee) => {
+    const online = employee.isDeviceOnline && employee.isDeviceConnected && employee.isClientAgentOnline
+    if (busy || current.current || !online || employee.isLocked) return
+    const monitorIndex = selectedMonitors[employee.employeeId] ?? getDefaultMonitorIndex(employee)
+    setBusy(true); setError('')
+    try {
+      const next = await liveScreenService.startSession(employee.employeeId, monitorIndex)
+      if (!alive.current) {
+        await liveScreenService.stopSession(next.sessionId)
+        return
+      }
+      current.current = next
+      setSession(next); setAccess(null)
+    } catch (e) {
+      if (alive.current) setError(e instanceof Error ? e.message : 'Unable to start streaming')
+    } finally { if (alive.current) setBusy(false) }
+  }
+
+  const toggleAuthorization = async (employee: LiveScreenEmployee, enabled: boolean) => {
+    if (busy) return
+    setBusy(true); setError('')
+    try {
+      await liveScreenService.setEmployeeAuthorization(employee.employeeId, enabled)
+      const rows = await liveScreenService.getEmployees()
+      if (alive.current) setEmployees(rows)
+    } catch (e) {
+      if (alive.current) setError(e instanceof Error ? e.message : 'Unable to update policy access')
+    } finally { if (alive.current) setBusy(false) }
+  }
+
+  const stop = async () => {
+    const s = current.current
+    if (!s || busy) return
+    setAccess(null); setBusy(true)
+    try {
+      await liveScreenService.stopSession(s.sessionId)
+      current.current = null
+      setSession(null)
+    } catch {
+      setError('Unable to confirm server stop. Retry End viewing; the session will also expire.')
+    } finally { setBusy(false) }
+  }
+
   return (
-
     <section className="live-monitoring-page">
-
       <h2>Live Employee Monitoring</h2>
-{import.meta.env.DEV && (
-
-  <button onClick={() => setShowTestPlayer(true)}>
-    Test WebRTC Player
-  </button>
-
-)}
-      <p>
-        SignalR connection: {hubStatus}
-      </p>
-
-      <p>
-        Total devices: {employees.length}
-      </p>
-
-      <p>
-        Connected devices: {
-          employees.filter(x =>
-            x.isDeviceConnected
-          ).length
-        }
-      </p>
-
-      {loading && <p>Loading employees...</p>}
-
+      <p>SignalR: {hubStatus} · Connected devices: {employees.filter(x => x.isDeviceConnected).length}</p>
       {error && <p role="alert">{error}</p>}
-
       <table className="live-monitoring-table">
-
         <thead>
           <tr>
             <th>Employee</th>
             <th>Computer</th>
-            <th>Device status</th>
-            <th>ClientAgent</th>
-            <th>Live view</th>
+            <th>Status</th>
+            <th>Display</th>
+            <th>Stream</th>
+            <th>Access</th>
           </tr>
         </thead>
-
         <tbody>
+          {employees.map(e => {
+            const online = e.isDeviceOnline && e.isDeviceConnected && e.isClientAgentOnline
+            const canStart = online && !e.isLocked && !busy && !session
+            const monitors = e.monitors ?? []
+            const selectedMonitor = selectedMonitors[e.employeeId] ?? getDefaultMonitorIndex(e)
+            const statusText = !online
+              ? 'Offline'
+              : e.isLocked
+                ? 'Locked'
+                : session?.employeeId === e.employeeId
+                  ? active(session) ? 'Live' : 'Connecting...'
+                  : 'Ready'
 
-          {employees.map(employee => (
-
-            <tr key={employee.deviceId}>
-
-              <td>{employee.employeeName}</td>
-
-              <td>{employee.machineName}</td>
-
-              <td>
-                {
-                  employee.isDeviceOnline &&
-                  employee.isDeviceConnected
-                    ? 'Online'
-                    : 'Offline'
-                }
-              </td>
-
-              <td>
-                {
-                  employee.isClientAgentOnline
-                    ? 'Running'
-                    : 'Unavailable'
-                }
-              </td>
-
-              <td>
-                {
-                  employee.isLiveViewAvailable
-                    ? 'Sharing available'
-                    : 'Not available'
-                }
-              </td>
-
-            </tr>
-
-          ))}
-
+            return (
+              <tr key={e.deviceId}>
+                <td>{e.employeeName}</td>
+                <td>{e.machineName}</td>
+                <td>{statusText}</td>
+                <td>
+                  {monitors.length > 0 ? (
+                    <select
+                      aria-label={`Select display for ${e.employeeName}`}
+                      value={selectedMonitor}
+                      disabled={busy || !!session}
+                      onChange={ev =>
+                        setSelectedMonitors(prev => ({
+                          ...prev,
+                          [e.employeeId]: Number(ev.target.value)
+                        }))
+                      }
+                    >
+                      {monitors.map(m => (
+                        <option key={m.monitorIndex} value={m.monitorIndex}>
+                          {`Display ${m.monitorIndex + 1} · ${m.width}×${m.height}${m.isPrimary ? ' (Primary)' : ''}`}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span>Primary (auto)</span>
+                  )}
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    disabled={!canStart}
+                    onClick={() => void start(e)}
+                  >
+                    {!online ? 'Offline' : e.isLocked ? 'Locked' : 'Start Streaming'}
+                  </button>
+                </td>
+                <td>
+                  {e.sharingAuthorized ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void toggleAuthorization(e, false)}
+                    >
+                      Revoke
+                    </button>
+                  ) : (
+                    <span>Auto on start</span>
+                  )}
+                </td>
+              </tr>
+            )
+          })}
         </tbody>
-        {import.meta.env.DEV && showTestPlayer && (
-
-  <LiveScreenPlayer
-    employeeName="Video transport test"
-    whepUrl="http://127.0.0.1:18889/transport-test/whep"
-    username="testviewer"
-    password="ZemsLocalViewTest"
-    onClose={() => setShowTestPlayer(false)}
-  />
-
-)}
-
       </table>
-
+      {session && <div>
+        <h3>Current viewing session</h3>
+        <p>{active(session) ? 'Live DXGI stream connected' : 'Connecting to display...'}</p>
+        <button disabled={busy} onClick={() => void stop()}>Stop Streaming</button>
+      </div>}
+      {session && active(session) && access?.sessionId === session.sessionId &&
+        <LiveScreenPlayer key={session.sessionId}
+          employeeName={employees.find(e => e.employeeId === session.employeeId)?.employeeName ?? 'Employee'}
+          whepUrl={access.url} accessToken={access.token} onClose={() => void stop()} />}
     </section>
-
-    
   )
 }

@@ -7,6 +7,11 @@ import type {
 
 export const liveScreenService = {
 
+  getViewer: (sessionId: string) =>
+    request<{ token: string; url: string; expiresAtUtc: string }>(
+      `/api/live-screen/sessions/${sessionId}/viewer`, { method: 'POST' }
+    ),
+
   getEmployees: (
     signal?: AbortSignal
   ): Promise<LiveScreenEmployee[]> =>
@@ -45,6 +50,21 @@ export const liveScreenService = {
       }
     )
   },
+
+  setEmployeeAuthorization: (
+    employeeId: number,
+    enabled: boolean
+  ): Promise<void> =>
+    request<void>(
+      `/api/live-screen/employees/${employeeId}/authorization`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ enabled })
+      }
+    ),
 
   startSession: (
   employeeId: number,

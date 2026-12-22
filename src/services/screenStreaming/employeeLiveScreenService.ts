@@ -5,7 +5,10 @@ export interface EmployeeLiveScreenStatus {
   machineName: string | null
   deviceConnected: boolean
   clientAgentOnline: boolean
-  status: 'Idle' | 'Requested' | 'Unavailable'
+  status: 'Idle' | 'Requested' | 'Connecting' | 'Active' | 'Unavailable'
+  sharingAuthorized?: boolean
+  policyVersion?: number
+  ready?: boolean
   sessionId: string | null
 }
 
@@ -17,6 +20,12 @@ export const employeeLiveScreenService = {
       '/api/employee/live-screen/status',
       { signal }
     ),
+
+  authorize: (accepted: boolean, policyVersion: number): Promise<void> =>
+    request<void>('/api/employee/live-screen/authorization', {
+      method: 'POST',
+      body: JSON.stringify({ accepted, policyVersion })
+    }),
 
   stopRequest: (sessionId: string): Promise<void> =>
     request<void>(

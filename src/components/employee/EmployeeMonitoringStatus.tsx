@@ -1,143 +1,76 @@
 import { useEffect, useState } from 'react'
-
-import {
-  employeeLiveScreenService
-} from '../../services/screenStreaming/employeeLiveScreenService'
-
-import type {
-  EmployeeLiveScreenStatus
-} from '../../services/screenStreaming/employeeLiveScreenService'
-
+import { employeeLiveScreenService } from '../../services/screenStreaming/employeeLiveScreenService'
+import type { EmployeeLiveScreenStatus } from '../../services/screenStreaming/employeeLiveScreenService'
 import './EmployeeMonitoringStatus.css'
 
 export function EmployeeMonitoringStatus() {
-  const [status, setStatus] =
-    useState<EmployeeLiveScreenStatus | null>(null)
-
+  const [state, setState] = useState<EmployeeLiveScreenStatus | null>(null)
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [stopping, setStopping] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
-
     let timer: number | undefined
-
-    const loadStatus = async () => {
+    const poll = async () => {
       try {
-        const result =
-          await employeeLiveScreenService.getStatus(
-            controller.signal
-          )
-
-        if (!controller.signal.aborted) {
-          setStatus(result)
-          setError('')
-        }
+        const result = await employeeLiveScreenService.getStatus(controller.signal)
+        if (!controller.signal.aborted) setState(result)
       } catch {
-        if (!controller.signal.aborted) {
-          setError('Monitoring status temporarily unavailable.')
-        }
+        if (!controller.signal.aborted) setState(null)
       } finally {
-        if (!controller.signal.aborted) {
-          timer = window.setTimeout(loadStatus, 3000)
-        }
+        if (!controller.signal.aborted) timer = window.setTimeout(poll, 2000)
       }
     }
-
-    void loadStatus()
-
-    return () => {
-      controller.abort()
-
-      if (timer !== undefined) {
-        window.clearTimeout(timer)
-      }
-    }
+    void poll()
+    return () => { controller.abort(); window.clearTimeout(timer) }
   }, [])
 
-  const endRequest = async () => {
-    if (!status?.sessionId || stopping) return
-
-    setStopping(true)
-
+  const revoke = async () => {
+    if (!state?.policyVersion || busy) return
+    setBusy(true)
+    setError('')
     try {
-      await employeeLiveScreenService.stopRequest(
-        status.sessionId
-      )
-
-      setStatus(
-        await employeeLiveScreenService.getStatus()
-      )
-
-      setError('')
-    } catch {
-      setError('Unable to end the request. Please retry.')
-    } finally {
-      setStopping(false)
-    }
+      await employeeLiveScreenService.authorize(false, state.policyVersion)
+      setState(await employeeLiveScreenService.getStatus())
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Unable to update authorization')
+    } finally { setBusy(false) }
   }
 
-  const requested = status?.status === 'Requested'
-
-  const label = error
-    ? 'Status unavailable'
-    : requested
-      ? 'Viewing requested'
-      : status?.status === 'Idle'
-        ? 'Connected · Not streaming'
-        : status
-          ? 'Unavailable'
-          : 'Checking connection...'
+  const active = state?.status === 'Active'
+  const connecting = state?.status === 'Connecting' || state?.status === 'Requested'
 
   return (
-    <section
-      className="employee-monitoring-status"
-      aria-label="Workplace monitoring status"
-    >
+    <section className="employee-monitoring-status" aria-label="Workplace screen monitoring">
       <div className="monitoring-status-content">
-        <h3>Workplace monitoring</h3>
-
-        <p>
-          {status?.machineName ??
-            'No connected computer identified'}
+        <h3>Workplace screen monitoring</h3>
+        <p>{state?.machineName ?? 'No verified device'}</p>
+        <p role="status">
+          {!state
+            ? 'Status unavailable'
+            : active
+              ? 'Live viewing is active'
+              : connecting
+                ? 'Authorized live viewing is connecting'
+                : state.ready
+                  ? 'Idle · Ready under company policy'
+                  : state.sharingAuthorized
+                    ? 'Enabled · Waiting for active unlocked session'
+                    : 'Disabled'}
         </p>
-
         <p>
-          {requested
-            ? 'An administrator has requested screen viewing. No video is being transmitted.'
-            : 'Screen sharing status is displayed here.'}
+          Authorized administrators may view your designated work display while your session is active and unlocked.
+          Streaming automatically stops when you lock your screen, sign out, or revoke access. Audio is not captured.
         </p>
-
-        {error && (
-          <p role="alert" className="monitoring-error">
-            {error}
-          </p>
-        )}
+        {error && <p role="alert" className="monitoring-error">{error}</p>}
       </div>
-
-      <div className="monitoring-status-actions">
-        <span
-          className={`monitoring-status-badge ${
-            requested ? 'requested' : ''
-          }`}
-          role="status"
-        >
-          {label}
-        </span>
-
-        {requested && (
-          <button
-            type="button"
-            className="monitoring-stop-btn"
-            disabled={stopping}
-            onClick={() => void endRequest()}
-          >
-            {stopping
-              ? 'Ending...'
-              : 'End viewing request'}
+      {state?.sharingAuthorized && (
+        <div className="monitoring-status-actions">
+          <button type="button" disabled={busy} onClick={() => void revoke()}>
+            {busy ? 'Stopping…' : 'Stop and revoke'}
           </button>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   )
 }
