@@ -1,3 +1,11 @@
+export interface LiveScreenMonitor {
+  monitorIndex: number
+  name: string
+  width: number
+  height: number
+  isPrimary: boolean
+}
+
 export interface LiveScreenEmployee {
   employeeId: number
   employeeName: string
@@ -6,7 +14,10 @@ export interface LiveScreenEmployee {
   isDeviceOnline: boolean
   isDeviceConnected: boolean
   isClientAgentOnline: boolean
+  sharingAuthorized?: boolean
   isLiveViewAvailable: boolean
+  isLocked?: boolean
+  monitors?: LiveScreenMonitor[]
 }
 
 export interface LiveScreenSession {

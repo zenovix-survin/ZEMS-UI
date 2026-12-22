@@ -80,7 +80,9 @@ export default function LiveScreenPlayer({
 
         if (disposed) return
 
-        setStatus('Reconnecting')
+        video.pause()
+        video.srcObject = null
+        setStatus('Disconnected')
 
         setError(message)
       },
