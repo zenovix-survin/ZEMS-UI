@@ -28,6 +28,11 @@ import { AdminAttendanceCorrection } from './AdminAttendanceCorrection.tsx'
 import { AdminTypingLogs } from './AdminTypingLogs.tsx'
 import { AdminRecognitionManagement } from './AdminRecognitionManagement.tsx'
 import { LiveMonitoringPage } from '../../Pages/LiveMonitoringPage.tsx'
+import { ScreenshotsPage } from '../../Pages/ScreenshotsPage.tsx'
+import { ActivityTimelinePage } from '../../Pages/ActivityTimelinePage.tsx'
+import { ProductivityDashboardPage } from '../../Pages/ProductivityDashboardPage.tsx'
+import { ProductivityRulesPage } from '../../Pages/ProductivityRulesPage.tsx'
+import { DevicesConfigPage } from '../../Pages/DevicesConfigPage.tsx'
 
 interface AdminDashboardProps {
   user: User
@@ -46,6 +51,11 @@ export type AdminPage =
   | 'Typing Logs'
   | 'Employee Recognition'
   | 'Live Monitoring'
+  | 'Screenshots'
+  | 'Activity & Timeline'
+  | 'Productivity Analytics'
+  | 'Productivity Rules'
+  | 'Devices & Config'
 
 export function AdminDashboard({ user: _user, onLogout }: AdminDashboardProps) {
   const [page, setPage] = useState<AdminPage>('Dashboard')
@@ -245,17 +255,32 @@ useEffect(() => {
           ))}
         </nav>
 
-        <button
-  type="button"
-  className={
-    page === 'Live Monitoring'
-      ? 'nav-item active'
-      : 'nav-item'
-  }
-  onClick={() => setPage('Live Monitoring')}
->
-  Live Monitoring
-</button>
+        <div className="nav-label" style={{ marginTop: '0.75rem' }}>MONITORING</div>
+        <nav className="nav-menu">
+          {(
+            [
+              'Live Monitoring',
+              'Screenshots',
+              'Activity & Timeline',
+              'Productivity Analytics',
+              'Productivity Rules',
+              'Devices & Config',
+            ] as AdminPage[]
+          ).map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={`nav-item ${page === item ? 'active' : ''}`}
+              onClick={() => {
+                setPage(item)
+                setError('')
+                setSuccess('')
+              }}
+            >
+              <span style={{ flex: 1, textAlign: 'left' }}>{item}</span>
+            </button>
+          ))}
+        </nav>
 
         <div className="sidebar-footer">
           <button type="button" className="sidebar-logout-btn" onClick={onLogout}>
@@ -413,8 +438,28 @@ useEffect(() => {
           )}
 
           {page === 'Live Monitoring' && (
-  <LiveMonitoringPage />
-)}
+            <LiveMonitoringPage />
+          )}
+
+          {page === 'Screenshots' && (
+            <ScreenshotsPage employees={employees} />
+          )}
+
+          {page === 'Activity & Timeline' && (
+            <ActivityTimelinePage employees={employees} />
+          )}
+
+          {page === 'Productivity Analytics' && (
+            <ProductivityDashboardPage employees={employees} />
+          )}
+
+          {page === 'Productivity Rules' && (
+            <ProductivityRulesPage />
+          )}
+
+          {page === 'Devices & Config' && (
+            <DevicesConfigPage employees={employees} />
+          )}
         </div>
       </main>
     </div>
